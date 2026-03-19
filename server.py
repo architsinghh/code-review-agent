@@ -16,9 +16,8 @@ from typing import Optional
 import httpx
 from fastmcp import FastMCP
 
-# ---------------------------------------------------------------------------
+
 # Server init
-# ---------------------------------------------------------------------------
 mcp = FastMCP(
     name="code-review-agent",
     instructions=textwrap.dedent("""
@@ -46,9 +45,8 @@ def _resolve_token(github_token: str) -> str:
     return token
 
 
-# ---------------------------------------------------------------------------
+
 # DB bootstrap — stores past review comments for pattern matching
-# ---------------------------------------------------------------------------
 def _init_db() -> None:
     con = sqlite3.connect(DB_PATH)
     con.execute("""
@@ -82,9 +80,7 @@ def _init_db() -> None:
 _init_db()
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 def _gh_headers(token: str) -> dict:
     return {
         "Authorization": f"Bearer {token}",
@@ -93,9 +89,7 @@ def _gh_headers(token: str) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
 # Tool 1: fetch_pr_diff
-# ---------------------------------------------------------------------------
 @mcp.tool()
 def fetch_pr_diff(owner: str, repo: str, pr_number: int, github_token: str = "") -> dict:
     """
@@ -153,9 +147,7 @@ def fetch_pr_diff(owner: str, repo: str, pr_number: int, github_token: str = "")
     }
 
 
-# ---------------------------------------------------------------------------
 # Tool 2: summarize_pr
-# ---------------------------------------------------------------------------
 @mcp.tool()
 def summarize_pr(
     title: str,
@@ -236,9 +228,7 @@ def summarize_pr(
     }
 
 
-# ---------------------------------------------------------------------------
 # Tool 3: run_static_analysis
-# ---------------------------------------------------------------------------
 @mcp.tool()
 def run_static_analysis(diff: str, owner: str, repo: str, pr_number: int, github_token: str = "") -> dict:
     """
@@ -316,10 +306,8 @@ def run_static_analysis(diff: str, owner: str, repo: str, pr_number: int, github
     }
 
 
-# ---------------------------------------------------------------------------
 # Tool 4: check_test_coverage
-# ---------------------------------------------------------------------------
-@mcp.tool()
+    @mcp.tool()
 def check_test_coverage(owner: str, repo: str, pr_number: int, github_token: str = "") -> dict:
     """
     Check test coverage for Python modules changed in the PR by fetching and
@@ -400,9 +388,7 @@ def check_test_coverage(owner: str, repo: str, pr_number: int, github_token: str
         }
 
 
-# ---------------------------------------------------------------------------
 # Tool 5: query_similar_issues
-# ---------------------------------------------------------------------------
 @mcp.tool()
 def query_similar_issues(diff: str, top_k: int = 5) -> dict:
     """
@@ -444,9 +430,7 @@ def query_similar_issues(diff: str, top_k: int = 5) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
 # Tool 6: generate_review_comments
-# ---------------------------------------------------------------------------
 @mcp.tool()
 def generate_review_comments(
     diff: str,
@@ -531,9 +515,7 @@ def generate_review_comments(
     }
 
 
-# ---------------------------------------------------------------------------
 # Tool 7: post_github_review
-# ---------------------------------------------------------------------------
 @mcp.tool()
 def post_github_review(
     owner: str,
@@ -581,8 +563,6 @@ def post_github_review(
     }
 
 
-# ---------------------------------------------------------------------------
 # Entrypoint
-# ---------------------------------------------------------------------------
 if __name__ == "__main__":
     mcp.run(transport="stdio")
